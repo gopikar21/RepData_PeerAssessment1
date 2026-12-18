@@ -1,0 +1,39 @@
+---
+title: "Peer Assessment 1"
+output: html_document
+---
+
+```{r}
+# Data-va download pannu
+if(!file.exists("activity.csv")){
+  download.file("https://d396qusza40orc.cloudfront.net/repdata%2Fdata%2Factivity.zip", "activity.zip")
+  unzip("activity.zip")
+}
+activity <- read.csv("activity.csv")
+head(activity)
+# 1. Oru naaliku motham steps
+steps_per_day <- tapply(activity$steps, activity$date, sum, na.rm=TRUE)
+hist(steps_per_day, main="Total steps per day", xlab="Steps")
+# 2. Mean / Median
+mean(steps_per_day)
+median(steps_per_day)
+# 3. Interval Graph
+avg_steps <- tapply(activity$steps, activity$interval, mean, na.rm=TRUE)
+plot(avg_steps, type="l", main="Average steps per interval", xlab="Interval", ylab="Steps")
+# 4. Eppo adhigam nadakkurom?
+names(which.max(avg_steps))
+# 5. NA count
+sum(is.na(activity$steps))
+# 6. NA-va fill pannu
+activity2 <- activity
+activity2$steps[is.na(activity2$steps)] <- mean(activity2$steps, na.rm=TRUE)
+steps2 <- tapply(activity2$steps, activity2$date, sum)
+hist(steps2, main="Total steps per day - After filling NA", xlab="Steps")
+mean(steps2)
+median(steps2)
+# 7. Weekday vs Weekend
+activity2$date <- as.Date(activity2$date)
+activity2$day <- ifelse(weekdays(activity2$date) %in% c("Saturday","Sunday"), "weekend", "weekday")
+avg2 <- aggregate(steps ~ interval + day, data=activity2, mean)
+library(lattice)
+xyplot(steps ~ interval | day, data=avg2, type="l", layout=c(1,2))
